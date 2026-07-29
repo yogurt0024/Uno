@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12152a">
+  <meta name="description" content="Taboo online sincronizzato per due giocatori">
+  <title>Taboo Online</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <div class="logo">T</div>
+      <div>
+        <h1>Taboo Online</h1>
+        <p>Due dispositivi, una sola partita sincronizzata.</p>
+      </div>
+      <div id="connectionBadge" class="connection offline">Offline</div>
+    </header>
+
+    <section id="homeScreen" class="screen active">
+      <div class="hero panel">
+        <span class="eyebrow">GIOCA SU DISCORD</span>
+        <h2>Crea una stanza e manda il codice alla tua amica</h2>
+        <p>Entrambe vedrete timer, punteggi, turni e carte aggiornarsi nello stesso momento. Solo chi descrive vedrà la parola segreta.</p>
+      </div>
+
+      <div class="panel form-panel">
+        <label for="nameInput">Il tuo nome</label>
+        <input id="nameInput" maxlength="20" autocomplete="nickname" placeholder="Scrivi il tuo nome">
+
+        <button id="createBtn" class="button primary">Crea una stanza</button>
+
+        <div class="separator"><span>oppure</span></div>
+
+        <label for="roomInput">Codice stanza</label>
+        <input id="roomInput" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="ABCDE">
+        <button id="joinBtn" class="button secondary">Entra nella stanza</button>
+        <p id="homeError" class="error" role="alert"></p>
+      </div>
+    </section>
+
+    <section id="roomScreen" class="screen">
+      <div class="room-head panel">
+        <div>
+          <span class="eyebrow">STANZA</span>
+          <div class="room-code-row">
+            <strong id="roomCode">-----</strong>
+            <button id="copyBtn" class="icon-button" title="Copia invito" aria-label="Copia invito">Copia</button>
+          </div>
+          <small>Invia questo codice o il link alla tua amica.</small>
+        </div>
+        <button id="leaveBtn" class="button ghost compact">Esci</button>
+      </div>
+
+      <div id="players" class="players"></div>
+
+      <div id="lobbyPanel" class="panel game-panel">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">SALA D'ATTESA</span>
+            <h2>Preparatevi alla chiamata Discord</h2>
+          </div>
+          <span id="waitingBadge" class="pill">1/2 online</span>
+        </div>
+
+        <div class="settings-grid">
+          <label>
+            Durata turno
+            <select id="durationSelect">
+              <option value="30">30 secondi</option>
+              <option value="45">45 secondi</option>
+              <option value="60" selected>60 secondi</option>
+              <option value="90">90 secondi</option>
+            </select>
+          </label>
+          <label>
+            Punti per vincere
+            <select id="targetSelect">
+              <option value="5">5 punti</option>
+              <option value="10" selected>10 punti</option>
+              <option value="15">15 punti</option>
+              <option value="20">20 punti</option>
+            </select>
+          </label>
+        </div>
+
+        <p id="lobbyHint" class="hint"></p>
+        <button id="startMatchBtn" class="button primary">Inizia la partita</button>
+      </div>
+
+      <div id="gamePanel" class="game-area hidden">
+        <section class="panel status-panel">
+          <div class="timer-wrap">
+            <div class="timer-ring" id="timerRing">
+              <strong id="timerText">60</strong>
+              <span>secondi</span>
+            </div>
+          </div>
+          <div class="turn-copy">
+            <span id="roleBadge" class="pill accent">TURNO</span>
+            <h2 id="turnTitle">Preparati</h2>
+            <p id="turnSubtitle">La partita sta per iniziare.</p>
+          </div>
+        </section>
+
+        <section id="cardPanel" class="secret-card hidden">
+          <span class="eyebrow">PAROLA DA FAR INDOVINARE</span>
+          <h2 id="secretWord">PAROLA</h2>
+          <span class="eyebrow forbidden-label">NON PUOI DIRE</span>
+          <div id="forbiddenWords" class="forbidden-grid"></div>
+        </section>
+
+        <section id="listenerPanel" class="panel listener-panel hidden">
+          <div class="listener-icon">🎧</div>
+          <h2>Ascolta e indovina</h2>
+          <p>La parola segreta è visibile soltanto sul dispositivo di chi descrive.</p>
+        </section>
+
+        <section id="betweenPanel" class="panel between-panel hidden">
+          <div class="between-icon">⏳</div>
+          <h2 id="betweenTitle">Prossimo turno</h2>
+          <p id="betweenText"></p>
+          <button id="startTurnBtn" class="button primary hidden">Inizia il mio turno</button>
+        </section>
+
+        <section id="finishedPanel" class="panel finished-panel hidden">
+          <div class="trophy">🏆</div>
+          <h2 id="winnerTitle">Partita terminata</h2>
+          <p id="winnerText"></p>
+          <button id="restartBtn" class="button primary hidden">Gioca ancora</button>
+        </section>
+
+        <section id="actionPanel" class="action-panel hidden">
+          <button class="action correct" data-action="correct">
+            <span>✓</span>
+            <strong>Indovinata</strong>
+            <small>+1 punto</small>
+          </button>
+          <button class="action taboo" data-action="taboo">
+            <span>!</span>
+            <strong>Taboo</strong>
+            <small>−1 punto</small>
+          </button>
+          <button class="action pass" data-action="pass">
+            <span>→</span>
+            <strong>Passa</strong>
+            <small>0 punti</small>
+          </button>
+        </section>
+
+        <button id="endTurnBtn" class="button ghost hidden">Termina il turno</button>
+      </div>
+
+      <p id="roomMessage" class="room-message" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

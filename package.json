@@ -1,0 +1,14 @@
+{
+  "name": "taboo-online-2-player",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Taboo online sincronizzato per due giocatori",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check public/app.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
